@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Love Compass</title>
+<meta name="description" content="Research on love across cultures and ages, for school educators. Ask a question or browse the library.">
+<link rel="icon" href="img/compass.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css?v=4226cf7d">
+<script src="config.js?v=4226cf7d"></script>
+<script type="module" src="js/app.js?v=4226cf7d"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#ask" aria-label="Love Compass, home">
+    <img src="img/compass.svg" alt="" width="44" height="44">
+    <span>Love Compass</span>
+  </a>
+  <nav aria-label="Main">
+    <a href="#ask" data-tab="ask">Ask</a>
+    <a href="#library" data-tab="library">Library</a>
+    <a href="#about" data-tab="about">About</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section id="ask" class="tab" aria-labelledby="ask-h">
+  <div class="intro">
+    <h1 id="ask-h">What does research say about love?</h1>
+    <p>Ask about love across cultures and ages, love in teaching and learning, and the parts of social and emotional learning (SEL) that touch love. Every answer comes from the library, with the exact words, the page and the reference.</p>
+  </div>
+
+  <form id="ask-form" class="ask card" autocomplete="off">
+    <fieldset class="pick" id="pick-ages">
+      <legend><span class="step">1</span> Ages of the children <span class="soft">(pick one or more, or none for any age)</span></legend>
+      <div class="chips">
+        <label class="chip"><input type="checkbox" name="ages" value="0-2"><span>0 to 2</span></label>
+        <label class="chip"><input type="checkbox" name="ages" value="3-5"><span>3 to 5</span></label>
+        <label class="chip"><input type="checkbox" name="ages" value="6-9"><span>6 to 9</span></label>
+        <label class="chip"><input type="checkbox" name="ages" value="10-12"><span>10 to 12</span></label>
+        <label class="chip"><input type="checkbox" name="ages" value="13-18"><span>Teens</span></label>
+        <label class="chip"><input type="checkbox" name="ages" value="adults"><span>Adults: teachers, families</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="pick" id="pick-focus">
+      <legend><span class="step">2</span> What about?</legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="focus" value="" checked><span>Anything about love</span></label>
+        <label class="chip"><input type="radio" name="focus" value="love"><span>Love across cultures and families</span></label>
+        <label class="chip"><input type="radio" name="focus" value="learning"><span>Love in teaching and learning</span></label>
+        <label class="chip"><input type="radio" name="focus" value="sel"><span>SEL and love</span></label>
+      </div>
+      <p class="small soft" id="focus-note"></p>
+    </fieldset>
+    <div class="examples" id="examples" aria-live="polite">
+      <p class="steplabel"><span class="step">3</span> Pick a question, or write your own below</p>
+      <div class="starters" id="starters"></div>
+    </div>
+    <label for="q">Your question</label>
+    <textarea id="q" name="q" rows="3" maxlength="600" placeholder="For example: How do Māori families teach love to young children?" required></textarea>
+    <div class="row">
+      <button type="submit" id="ask-btn">Ask</button>
+      <span class="hint" id="ask-mode"></span>
+    </div>
+    <p class="small">Please don't type names or private details about children, families or colleagues.</p>
+  </form>
+
+  <div id="answer" class="answer" aria-live="polite"></div>
+</section>
+
+<section id="library" class="tab" aria-labelledby="lib-h" hidden>
+  <div class="intro">
+    <h1 id="lib-h">The library</h1>
+    <p id="lib-count">Loading the library...</p>
+  </div>
+  <div class="filters card">
+    <label class="search"><span class="sr">Search the library</span>
+      <input type="search" id="lib-q" placeholder="Search: grandparents, Lakota, drawings, touch...">
+    </label>
+    <div class="selects">
+      <label>Age <select id="f-age"><option value="">Any</option></select></label>
+      <label>Topic <select id="f-topic"><option value="">Any</option></select></label>
+      <label>Region <select id="f-region"><option value="">Any</option></select></label>
+      <label class="check"><input type="checkbox" id="f-ind"> Indigenous teachings</label>
+      <label class="check"><input type="checkbox" id="f-free"> Free to read</label>
+    </div>
+  </div>
+  <p class="small" id="lib-shown" aria-live="polite"></p>
+  <ol id="lib-list" class="lib-list"></ol>
+</section>
+
+<section id="source" class="tab" aria-live="polite" hidden></section>
+
+<section id="about" class="tab prose" aria-labelledby="about-h" hidden>
+  <h1 id="about-h">About the Love Compass</h1>
+  <h2>What it is</h2>
+  <p>A library of research, reports and community teachings about love, for teachers, principals, counselors and other school adults. Each source has short notes, and each note gives the page it comes from, so you can check it.</p>
+  <h2>Where the sources come from</h2>
+  <p>Every source was read twice, by two separate AI readers, before it joined the library. Each note is tied to a page and to the exact words on that page, and a program checks that those words are really there. New sources join only after the same reading and checks.</p>
+  <h2>How the Ask page works</h2>
+  <p>The Ask page searches every checked note and the pages of every source. It shows the note, the exact words from the page, the page number and the full reference. You can copy the quote with its reference.</p>
+  <p>When the AI helper is on, Claude, an AI made by Anthropic, writes a short answer from what the search found, and nothing else. Then each sentence is checked:</p>
+  <ul>
+    <li>A quote must match the page word for word.</li>
+    <li>A number must be on the page or in the checked note.</li>
+    <li>The citation and the reference are added by the program from the library's checked list. The AI does not write them.</li>
+    <li>A second AI reading compares each sentence with its source.</li>
+  </ul>
+  <p>A sentence that fails is removed, or corrected and checked again, and the page tells you how many were removed. If the library has nothing on your question, the page says so. AI can still get things wrong, so open the exact words before you quote or teach from an answer.</p>
+  <h2>Limits</h2>
+  <p>The full articles and books are not on this site, because most are under copyright. The site shows short notes, short quotes and links to the originals.</p>
+  <p>Most sources are in English, and many come from North America and Europe. A note about one study tells you about the people in that study, not about a whole culture or country.</p>
+  <p>Indigenous and community teachings belong to their peoples. Learn from them, say whose teaching it is, and invite community members to share it in their own words.</p>
+  <p>The Compass is not for advice about a particular child. If you think a child may be unsafe, follow your school's safeguarding policy and your local child protection rules.</p>
+  <h2>Privacy</h2>
+  <p>Please don't type names or private details about anyone. The site uses no cookies and no tracking. Questions are not stored with your name or address. When the AI helper writes an answer, your question is sent to Anthropic, the company that makes Claude.</p>
+  <p id="gaps-note"></p>
+</section>
+
+</main>
+<footer class="foot">
+  <p>Love Compass. Notes are short summaries and quotes for teaching and research; read the full source before you rely on it.</p>
+</footer>
+</body>
+</html>
