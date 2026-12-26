@@ -1,4 +1,4 @@
-import { makeIndex, search, agesFromText, TOPICS, AGES, FOCUS } from "./search.js?v=2e8a4fe7";
+import { makeIndex, search, agesFromText, TOPICS, AGES, FOCUS } from "./search.js?v=ab93e40a";
 
 const cfg = window.COMPASS || {};
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -24,7 +24,7 @@ const firstPage = p => { const m = String(p.page || "").match(/\d+/); return m ?
 const byPage = pts => pts.slice().sort((a, b) => firstPage(a) - firstPage(b));
 
 async function init(){
-  const res = await fetch("data/sources.json?v=2e8a4fe7");
+  const res = await fetch("data/sources.json?v=ab93e40a");
   const data = await res.json();
   LIST = data.sources;
   for (const s of LIST) SRC[s.id] = s;
@@ -36,6 +36,8 @@ async function init(){
   pointIndex = makeIndex(SRC, points);
   sourceIndex = makeIndex(SRC, LIST.map(s => ({ id: s.id, sid: s.id, text: [s.summary, s.forTeachers, s.points.map(p => p.text).join(" ")].join(" "), quote: s.quote ? s.quote.text : "" })));
   $("#lib-count").textContent = `${data.meta.sources} sources and ${data.meta.points} checked notes. Each note gives the page it comes from.`;
+  const freeN = data.sources.filter(isFree).length;
+  $("#full-count").textContent = `${freeN} of the ${data.sources.length} can be read in full for free, at PubMed Central, a journal, a university or the group that wrote it. The other ${data.sources.length - freeN} show how to get them through a library.`;
   fillFilters();
   renderLibrary();
   route();
@@ -174,8 +176,26 @@ function copyLink(sid, page){
   const at = page && c[page] ? `#page=${c[page]}` : "";
   return el("a", { href: `/private/copy/${encodeURIComponent(sid)}${at}`, target: "_blank", rel: "noopener", title: "Works only on this computer" }, at ? "Open my copy at this page" : "Open my copy");
 }
+/* The way to the whole article or book. The site never holds the file itself. */
+const NEW_TAB = { target: "_blank", rel: "noopener" };
+const isFree = s => !!(s && s.full && s.full.free && safeLink(s.full.url));
+function fullLink(s, cls){
+  if (!s || !s.full) return null;
+  return isFree(s) ? el("a", { class: cls, href: s.full.url, ...NEW_TAB }, "Read the full text (free)")
+    : el("a", { class: cls, href: `#source/${encodeURIComponent(s.id)}` }, "How to get the full text");
+}
+function fullBox(s){
+  const f = s.full;
+  if (!f) return null;
+  if (isFree(s)) return el("div", { class: "full" }, fullLink(s, "open"),
+    el("p", { class: "small" }, [`Opens at ${f.at}.`, f.page ? "On that page, choose the PDF or download button." : "", f.note || "", f.pages === "differ" ? "Its page numbers differ from the ones in these notes." : ""].filter(Boolean).join(" "),
+      safeLink(f.backup) ? [" If that page is down, ", el("a", { href: f.backup, ...NEW_TAB }, "try the publisher's page"), "."] : null));
+  const find = safeLink(f.find), pub = safeLink(f.url);
+  return el("div", { class: "full" }, el("p", {}, el("strong", {}, "Full text: ask a library. "), "This one is under copyright, and we found no free copy shared by its publisher or authors. A school, public or university library can often get it for you at no cost."),
+    el("div", { class: "row tight" }, find ? el("a", { class: "open", href: find, ...NEW_TAB }, "Find it in a library") : null, pub ? el("a", { href: pub, ...NEW_TAB }, "See the publisher's page") : null, copyButton("Copy the reference for the librarian", s.apa)));
+}
 function noteBox(n, sid){
-  const s = SRC[sid] || {}, apa = n.apa || s.apa, link = safeLink(n.link || s.link);
+  const s = SRC[sid] || {}, apa = n.apa || s.apa;
   const cite = n.quoteCite || `${n.cite || s.cite}, ${n.page || "no page"}`;
   const limits = n.caution || n.caveat;
   return el("div", { class: "note" },
@@ -185,9 +205,8 @@ function noteBox(n, sid){
     n.quote ? [el("div", { class: "exact" }, "Exact words on the page"), el("blockquote", {}, quoted(n))] : null,
     limits && !n.limits ? el("div", { class: "caution" }, "Careful: ", limits) : null,
     el("details", {}, el("summary", {}, "Reference"), el("p", { class: "ref" }, apa),
-      el("div", { class: "row tight" }, n.quote ? copyButton("Copy quote and reference", `“${n.before ? "... " : ""}${n.quote}${n.after ? " ..." : ""}” (${cite})\n\n${apa}`) : null, copyButton("Copy reference", apa),
-        link ? el("a", { href: link, target: "_blank", rel: "noopener" }, n.openAccess || s.openAccess ? "Read it (free)" : "Find it (may need a library login)") : null)),
-    el("div", { class: "row tight" }, SRC[sid] ? el("a", { href: `#source/${encodeURIComponent(sid)}` }, "About this source") : null, copyLink(n.part || sid, n.pageKey)));
+      el("div", { class: "row tight" }, n.quote ? copyButton("Copy quote and reference", `“${n.before ? "... " : ""}${n.quote}${n.after ? " ..." : ""}” (${cite})\n\n${apa}`) : null, copyButton("Copy reference", apa))),
+    el("div", { class: "row tight" }, SRC[sid] ? el("a", { href: `#source/${encodeURIComponent(sid)}` }, "About this source") : null, fullLink(SRC[sid]), copyLink(n.part || sid, n.pageKey)));
 }
 
 const STATUS = { yes: "Answered from the library", partly: "Partly answered: the library has some of this", no: "The library doesn't cover this yet" };
@@ -296,7 +315,7 @@ function renderLibrary(){
   // Sources that are not about one age fit every age, so they stay in the list, after the ones about the age chosen.
   const exact = s => (s.ages || []).includes(age), any = s => (s.ages || []).includes("general");
   rows = rows.filter(s => (!age || exact(s) || any(s)) && (!topic || (s.topics || []).includes(topic)) &&
-    (!region || s.region === region) && (!ind || s.indigenous) && (!free || s.openAccess));
+    (!region || s.region === region) && (!ind || s.indigenous) && (!free || isFree(s)));
   if (age) rows = [...rows.filter(exact), ...rows.filter(s => !exact(s))];
   const on = [q && `“${q}”`, age && AGES[age], topic && TOPICS[topic], region, ind && "Indigenous teachings", free && "Free to read"].filter(Boolean);
   const reset = () => el("button", { type: "button", class: "mini", onclick: () => { clearFilters(); renderLibrary(); } }, on.length > 1 ? "Clear all filters" : "Clear filter");
@@ -315,17 +334,19 @@ function renderLibrary(){
     el("a", { class: "t", href: `#source/${encodeURIComponent(s.id)}` }, s.title || s.cite),
     el("span", { class: "m" }, [s.cite, s.kind, s.place].filter(Boolean).join(" · ")),
     s.summary ? el("span", { class: "s" }, s.summary) : null,
-    tags(s))));
+    tags(s),
+    isFree(s) ? fullLink(s, "ft") : el("span", { class: "ft no" }, "Full text: ask a library"))));
 }
 
 function renderSource(id){
   const s = SRC[id];
-  const link = safeLink(s.link), pdfPages = [...s.points.map(p => p.page), s.quote ? s.quote.page : ""].some(p => /PDF p/.test(p));
+  const pdfPages = [...s.points.map(p => p.page), s.quote ? s.quote.page : ""].some(p => /PDF p/.test(p));
   $("#source").replaceChildren(el("div", { class: "detail" },
     el("a", { class: "back", href: "#library" }, "Back to the library"),
     el("h1", {}, s.title || s.cite),
     el("p", { class: "meta" }, [s.cite, s.kind, s.place].filter(Boolean).join(" · ")),
     tags(s, true),
+    fullBox(s),
     s.summary ? [el("h2", {}, "In short"), el("p", {}, s.summary)] : null,
     s.points.length ? [el("h2", {}, "What it says"), el("ul", { class: "points" }, byPage(s.points).map(p => el("li", {}, p.text, " ", el("span", { class: "pg" }, p.page))))] : null,
     pdfPages ? el("p", { class: "small" }, "“PDF p.” counts the pages of the PDF file, because that page has no printed number.") : null,
@@ -334,8 +355,7 @@ function renderSource(id){
     s.caveat ? [el("h2", {}, "Limits"), el("p", {}, s.caveat)] : null,
     s.indigenous ? el("p", { class: "small" }, "This teaching belongs to its people. Say whose it is, and invite community members to share it in their own words.") : null,
     el("h2", {}, "Reference"), el("p", { class: "ref" }, s.apa),
-    el("div", { class: "row tight" }, copyButton("Copy reference", s.apa),
-      link ? el("a", { class: "open", href: link, target: "_blank", rel: "noopener" }, s.openAccess ? "Read it (free)" : "Find it (may need a library login)") : null, copyLink(id)),
+    el("div", { class: "row tight" }, copyButton("Copy reference", s.apa), copyLink(id)),
     (s.chapters || []).length ? el("details", { class: "chapters" }, el("summary", {}, `Chapters in the library (${s.chapters.length})`),
       el("p", { class: "small" }, "Cite the chapter you use, not only the book."), el("ul", { class: "refs" }, s.chapters.map(c => el("li", { class: "ref" }, c.apa)))) : null));
 }
