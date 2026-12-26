@@ -1,4 +1,4 @@
-import { makeIndex, search, agesFromText, TOPICS, AGES, FOCUS } from "./search.js?v=4226cf7d";
+import { makeIndex, search, agesFromText, TOPICS, AGES, FOCUS } from "./search.js?v=2e8a4fe7";
 
 const cfg = window.COMPASS || {};
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -24,7 +24,7 @@ const firstPage = p => { const m = String(p.page || "").match(/\d+/); return m ?
 const byPage = pts => pts.slice().sort((a, b) => firstPage(a) - firstPage(b));
 
 async function init(){
-  const res = await fetch("data/sources.json?v=4226cf7d");
+  const res = await fetch("data/sources.json?v=2e8a4fe7");
   const data = await res.json();
   LIST = data.sources;
   for (const s of LIST) SRC[s.id] = s;
@@ -124,13 +124,16 @@ function showStarters(){
   const focus = chosenFocus();
   $("#focus-note").textContent = FOCUS_NOTES[focus] || "";
   $("#starters").replaceChildren(...starters(chosenAges(), focus).map(t =>
-    el("button", { type: "button", class: "ex", onclick: () => { qBox.value = t; history = []; ask(t); } }, t)));
+    el("button", { type: "button", class: "ex", onclick: () => { if (asking) return; qBox.value = t; history = []; ask(t); } }, t)));
 }
 for (const i of document.querySelectorAll("#pick-ages input, #pick-focus input")) i.addEventListener("change", showStarters);
 showStarters();
 
+/* One question at a time: a second click while an answer is on its way does nothing. */
+let asking = false;
 async function ask(question){
-  if (!question) return;
+  if (!question || asking) return;
+  asking = true;
   const btn = $("#ask-btn");
   btn.disabled = true;
   out.replaceChildren(el("p", { class: "thinking" }, helperReady ? "Searching the library, writing an answer and checking each sentence. This can take up to a minute..." : "Searching the library..."));
@@ -148,6 +151,7 @@ async function ask(question){
   } catch(e){
     await showNotes(question, ages, focus, "The AI helper isn't answering right now.");
   } finally {
+    asking = false;
     btn.disabled = false;
   }
 }
